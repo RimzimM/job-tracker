@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getRepository } from "@/lib/repository";
+import { apiDisabled, getRepository } from "@/lib/repository";
 import {
   applicationInputSchema,
   applicationPatchSchema,
@@ -9,6 +9,7 @@ import {
 type Context = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, { params }: Context) {
+  if (apiDisabled()) return demoModeResponse();
   const { id } = await params;
   const body = await request.json().catch(() => null);
   const parsed = applicationPatchSchema.safeParse(body);
@@ -43,10 +44,18 @@ export async function PATCH(request: Request, { params }: Context) {
 }
 
 export async function DELETE(_request: Request, { params }: Context) {
+  if (apiDisabled()) return demoModeResponse();
   const { id } = await params;
   const removed = await getRepository().remove(id);
   if (!removed) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
   return new NextResponse(null, { status: 204 });
+}
+
+function demoModeResponse() {
+  return NextResponse.json(
+    { error: "The API is turned off in demo mode; data is stored in the browser." },
+    { status: 503 },
+  );
 }

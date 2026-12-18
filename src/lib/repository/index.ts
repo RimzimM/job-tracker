@@ -23,3 +23,14 @@ export function getRepository(): ApplicationRepository {
 }
 
 export type { ApplicationRepository } from "./types";
+
+/**
+ * In the public browser-storage demo with no database configured, the API
+ * has nowhere durable to write (serverless file systems are read-only),
+ * so it is switched off.
+ */
+export function apiDisabled(): boolean {
+  return (
+    process.env.NEXT_PUBLIC_STORAGE === "browser" && !process.env.JOBS_TABLE
+  );
+}

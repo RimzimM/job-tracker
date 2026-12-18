@@ -1,5 +1,4 @@
-import { randomUUID } from "crypto";
-import type { JobApplication } from "../types";
+import type { JobApplication } from "./types";
 
 /** Demo data so a fresh local install has something to show. */
 export function sampleApplications(today = new Date()): JobApplication[] {
@@ -69,7 +68,7 @@ export function sampleApplications(today = new Date()): JobApplication[] {
   ];
   return rows.map((r) => ({
     ...r,
-    id: randomUUID(),
+    id: globalThis.crypto.randomUUID(),
     jobUrl: "",
     createdAt: now,
     updatedAt: now,

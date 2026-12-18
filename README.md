@@ -1,10 +1,10 @@
 # Job Tracker
 
-A full-stack job application tracker built with **Next.js 15, React 19 and TypeScript**. Track every application, move it through your pipeline, and see your response and interview rates at a glance. Deployed on **AWS Amplify** with **DynamoDB**.
+A full-stack job application tracker built with **Next.js 15, React 19 and TypeScript**. Track every application, move it through your pipeline, and see your response and interview rates at a glance. The public demo runs on **Vercel**; the same code deploys to **AWS Amplify** with **DynamoDB** for real, shared storage.
 
 ![Desktop view](docs/screenshot-desktop.png)
 
-**Live demo:** _add your Amplify URL here_
+**Live demo:** _add your Vercel URL here_ (demo mode: your changes are saved in your own browser, so try anything)
 
 ## Features
 
@@ -15,6 +15,7 @@ A full-stack job application tracker built with **Next.js 15, React 19 and TypeS
 - Dependency-free SVG chart of applications per week
 - Optimistic updates with rollback if the server rejects a change
 - Responsive: a table on desktop, stacked cards on mobile
+- Three storage modes behind one interface: browser (public demo), local JSON file (development) and DynamoDB (production)
 
 <img src="docs/screenshot-mobile.png" alt="Mobile view" width="260" />
 
@@ -38,13 +39,16 @@ Built to WCAG 2.1 AA practices:
 | API | Next.js Route Handlers (REST) |
 | Data | DynamoDB on AWS; a local JSON file in development |
 | Testing | Jest, React Testing Library, Cypress |
-| CI/CD | GitHub Actions, AWS Amplify Hosting |
+| CI/CD | GitHub Actions, Vercel, AWS Amplify Hosting |
 
 ## Architecture
 
 ```
 Browser (React client components)
-   │  fetch  /api/applications  (GET, POST)
+   │
+   ├── NEXT_PUBLIC_STORAGE=browser → browserClient → localStorage  (public demo)
+   │
+   │  otherwise: fetch  /api/applications  (GET, POST)
    │         /api/applications/:id  (PATCH, DELETE)
    ▼
 Next.js Route Handlers ── validate with Zod
@@ -58,7 +62,7 @@ ApplicationRepository (interface)
 Key decisions:
 
 - **Repository pattern.** The API only knows the `ApplicationRepository` interface, so storage switches with one environment variable and each store is tested on its own.
-- **One schema, two places.** The same Zod schema validates the form in the browser and the request on the server. PATCH requests are re-validated against the merged record, so cross-field rules (an applied date is required once a job leaves the wishlist) can't be bypassed.
+- **One schema, three places.** The same Zod schema validates the form, the API request and the browser demo store. PATCH requests are re-validated against the merged record, so cross-field rules (an applied date is required once a job leaves the wishlist) can't be bypassed.
 - **Optimistic concurrency in DynamoDB.** Updates are conditional on `updatedAt`, so two tabs can't silently overwrite each other.
 - **Pure logic, easy tests.** Filtering, sorting and stats live in plain functions in `src/lib` with their own unit tests.
 
@@ -107,11 +111,19 @@ Open http://localhost:3000. The first run creates `.data/applications.json` with
 
 ## Testing
 
-- **Unit and component tests (Jest + React Testing Library):** 40 tests covering validation, filters, stats, both repositories, the API routes, the form dialog (focus, keyboard, errors) and the full page flow with a mocked API. About 88% line coverage.
+- **Unit and component tests (Jest + React Testing Library):** 47 tests covering validation, filters, stats, all three storage modes, the API routes, the form dialog (focus, keyboard, errors) and the full page flow with a mocked API. About 88% line coverage.
 - **End-to-end (Cypress):** adds, edits status, filters, searches and deletes an application in a real browser, and checks validation and focus.
 - **CI:** every push and pull request runs lint, typecheck, unit tests with coverage, a production build and the Cypress suite.
 
-## Deploying to AWS
+## Deploying to Vercel (public demo)
+
+1. Import the GitHub repo at [vercel.com/new](https://vercel.com/new). Vercel detects Next.js automatically.
+2. Add the environment variable `NEXT_PUBLIC_STORAGE=browser`.
+3. Deploy. Every push to `main` redeploys.
+
+In this mode each visitor's data lives in their own browser, so the demo needs no database and nobody can change anyone else's data. The server API is switched off.
+
+## Deploying to AWS (real storage)
 
 1. **Create the table** (Canada Central region):
 

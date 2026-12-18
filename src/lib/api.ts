@@ -1,14 +1,17 @@
-import type { FieldErrors } from "./schema";
+import { ApiError } from "./errors";
 import type { ApplicationInput, JobApplication } from "./types";
+import { browserClient } from "./browserClient";
 
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-    readonly fields: FieldErrors = {},
-  ) {
-    super(message);
-  }
+export { ApiError };
+
+/** What the UI needs from a data source, wherever the data lives. */
+export interface ApplicationsClient {
+  list(): Promise<JobApplication[]>;
+  create(input: ApplicationInput): Promise<JobApplication>;
+  update(id: string, patch: Partial<ApplicationInput>): Promise<JobApplication>;
+  remove(id: string): Promise<void>;
+  /** Only the browser demo store can be reset. */
+  reset?(): Promise<void>;
 }
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
@@ -27,18 +30,29 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
-export const api = {
+/** Talks to the Next.js API routes (file or DynamoDB storage on the server). */
+export const httpClient: ApplicationsClient = {
   list: () => request<JobApplication[]>("/api/applications"),
-  create: (input: ApplicationInput) =>
+  create: (input) =>
     request<JobApplication>("/api/applications", {
       method: "POST",
       body: JSON.stringify(input),
     }),
-  update: (id: string, patch: Partial<ApplicationInput>) =>
+  update: (id, patch) =>
     request<JobApplication>(`/api/applications/${id}`, {
       method: "PATCH",
       body: JSON.stringify(patch),
     }),
-  remove: (id: string) =>
+  remove: (id) =>
     request<void>(`/api/applications/${id}`, { method: "DELETE" }),
 };
+
+/**
+ * NEXT_PUBLIC_STORAGE=browser keeps each visitor's data in their own
+ * browser (used for the public demo). Anything else uses the API.
+ */
+export const isBrowserStorage = process.env.NEXT_PUBLIC_STORAGE === "browser";
+
+export const api: ApplicationsClient = isBrowserStorage
+  ? browserClient
+  : httpClient;

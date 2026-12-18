@@ -87,6 +87,16 @@ describe("/api/applications", () => {
     expect((await item.DELETE(req("DELETE"), ctx("nope"))).status).toBe(404);
   });
 
+  it("is switched off in browser-storage demo mode without a database", async () => {
+    process.env.NEXT_PUBLIC_STORAGE = "browser";
+    try {
+      expect((await collection.GET()).status).toBe(503);
+      expect((await collection.POST(req("POST", body))).status).toBe(503);
+    } finally {
+      delete process.env.NEXT_PUBLIC_STORAGE;
+    }
+  });
+
   it("deletes with 204", async () => {
     const { id } = await (await collection.POST(req("POST", body))).json();
     expect((await item.DELETE(req("DELETE"), ctx(id))).status).toBe(204);

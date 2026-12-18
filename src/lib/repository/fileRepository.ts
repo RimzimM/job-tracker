@@ -3,7 +3,7 @@ import path from "path";
 import { randomUUID } from "crypto";
 import type { ApplicationInput, JobApplication } from "../types";
 import type { ApplicationRepository } from "./types";
-import { sampleApplications } from "./sampleData";
+import { sampleApplications } from "../sampleData";
 
 /**
  * Local development store: a JSON file on disk.

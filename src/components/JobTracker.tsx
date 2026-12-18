@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useApplications } from "@/hooks/useApplications";
+import { isBrowserStorage } from "@/lib/api";
 import { todayLocal } from "@/lib/dates";
 import {
   defaultFilters,
@@ -19,7 +20,7 @@ import { WeeklyChart } from "./WeeklyChart";
 type FormState = { mode: "closed" } | { mode: "add" } | { mode: "edit"; item: JobApplication };
 
 export function JobTracker() {
-  const { items, loading, error, reload, create, update, remove } =
+  const { items, loading, error, reload, create, update, remove, reset } =
     useApplications();
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
   const [form, setForm] = useState<FormState>({ mode: "closed" });
@@ -98,6 +99,25 @@ export function JobTracker() {
           Add application
         </button>
       </header>
+
+      {isBrowserStorage && (
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm text-indigo-900">
+          <span>
+            <strong className="font-semibold">Demo mode.</strong> Your changes
+            are saved in this browser only, so feel free to try everything.
+          </span>
+          <button
+            type="button"
+            onClick={async () => {
+              await reset();
+              setAnnouncement("Demo data reset.");
+            }}
+            className="font-medium underline underline-offset-2 hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-indigo-600"
+          >
+            Reset demo data
+          </button>
+        </p>
+      )}
 
       <div role="status" aria-live="polite" className="sr-only">
         {announcement}

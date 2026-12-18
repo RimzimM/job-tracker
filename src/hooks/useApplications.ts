@@ -75,5 +75,10 @@ export function useApplications() {
     }
   }, []);
 
-  return { items, loading, error, reload: load, create, update, remove };
+  const reset = useCallback(async () => {
+    await api.reset?.();
+    await load();
+  }, [load]);
+
+  return { items, loading, error, reload: load, create, update, remove, reset };
 }
