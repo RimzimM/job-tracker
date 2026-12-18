@@ -4,7 +4,7 @@ A full-stack job application tracker built with **Next.js 15, React 19 and TypeS
 
 ![Desktop view](docs/screenshot-desktop.png)
 
-**Live demo:** _add your Vercel URL here_ (demo mode: your changes are saved in your own browser, so try anything)
+**Live demo:** https://job-tracker-rimzimm.vercel.app (demo mode: your changes are saved in your own browser, so try anything)
 
 ## Features
 
